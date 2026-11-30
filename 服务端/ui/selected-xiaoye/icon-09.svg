@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320"><defs>
+<radialGradient id="g" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#FFE066" stop-opacity="0.55"/>
+<stop offset="55%" stop-color="#FFD54A" stop-opacity="0.14"/>
+<stop offset="100%" stop-color="#FFD54A" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="t" x1="1" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#FFE066" stop-opacity="0.9"/>
+<stop offset="100%" stop-color="#FFD54A" stop-opacity="0"/>
+</linearGradient>
+</defs><rect width="320" height="320" fill="#0C141A"/><circle cx="150" cy="104" r="48" fill="url(#g)"/><circle cx="150" cy="104" r="15" fill="#FFE066"/>
+   <line x1="150" y1="124" x2="150" y2="232" stroke="url(#t)" stroke-width="4" opacity="0.55"/>
+   <circle cx="150" cy="168" r="3.5" fill="#FFD54A" opacity="0.5"/>
+   <circle cx="150" cy="196" r="3" fill="#FFD54A" opacity="0.35"/>
+   <circle cx="150" cy="222" r="2.5" fill="#FFD54A" opacity="0.25"/>
+   <circle cx="116" cy="148" r="2.5" fill="#FFD54A" opacity="0.3"/>
+   <circle cx="188" cy="172" r="3" fill="#FFD54A" opacity="0.3"/></svg>

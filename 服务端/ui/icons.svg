@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1736" height="700" viewBox="0 0 1736 700">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE066" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#FFD54A" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FFD54A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tail" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFD54A" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#FFD54A" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1736" height="700" fill="#080C0F"/>
+
+  <!-- 1: 光迹 -->
+  <g>
+    <rect x="40" y="40" width="512" height="512" rx="112" fill="#101A20"/>
+    <path d="M 170 400 C 232 352 278 308 322 268" stroke="url(#tail)" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <circle cx="340" cy="252" r="98" fill="url(#glow)"/>
+    <circle cx="340" cy="252" r="26" fill="#FFE066"/>
+  </g>
+  <text x="296" y="640" fill="#8FA3AD" font-family="sans-serif" font-size="34" text-anchor="middle">1</text>
+
+  <!-- 2: 三点 -->
+  <g>
+    <rect x="612" y="40" width="512" height="512" rx="112" fill="#101A20"/>
+    <circle cx="802" cy="188" r="24" fill="#FFD54A" opacity="0.32"/>
+    <circle cx="868" cy="264" r="30" fill="#FFD54A" opacity="0.6"/>
+    <circle cx="952" cy="356" r="40" fill="#FFE066"/>
+  </g>
+  <text x="868" y="640" fill="#8FA3AD" font-family="sans-serif" font-size="34" text-anchor="middle">2</text>
+
+  <!-- 3: 环 + 光点 -->
+  <g>
+    <rect x="1184" y="40" width="512" height="512" rx="112" fill="#101A20"/>
+    <circle cx="1440" cy="296" r="148" fill="none" stroke="#26363F" stroke-width="9"/>
+    <circle cx="1440" cy="296" r="118" fill="url(#glow)"/>
+    <circle cx="1440" cy="296" r="38" fill="#FFE066"/>
+  </g>
+  <text x="1440" y="640" fill="#8FA3AD" font-family="sans-serif" font-size="34" text-anchor="middle">3</text>
+</svg>

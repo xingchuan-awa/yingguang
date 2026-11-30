@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>荧光 · P2P 通道测试</title>
+<style>
+  :root{
+    --bg:#0E1418; --panel:#1B262E; --line:#26363F; --text:#E8EEF2;
+    --dim:#7E929C; --hi:#FFD54A; --ok:#5AD88A; --bad:#FF8A8A;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--text);
+    font:15px/1.6 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;
+    padding:16px; display:flex; flex-direction:column; gap:12px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  h1{font-size:17px;margin:0;font-weight:600}
+  .tip{color:var(--dim);font-size:13px;margin:0;line-height:1.5}
+  .row{display:flex;gap:8px}
+  input{
+    flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);
+    color:var(--text);border-radius:9px;padding:10px 12px;font-size:15px;outline:none;
+  }
+  input:focus{border-color:var(--hi)}
+  button{
+    background:var(--panel);border:1px solid var(--line);color:var(--text);
+    border-radius:9px;padding:10px 14px;font-size:14px;cursor:pointer;white-space:nowrap;
+  }
+  button:active{background:#243440}
+  button.main{border-color:var(--hi);color:var(--hi)}
+  .log{
+    flex:1;min-height:120px;overflow-y:auto;background:var(--panel);
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+    font:13px/1.65 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;
+  }
+  .log .t{color:var(--dim)}
+  .log .in{color:var(--ok)}
+  .log .out{color:var(--hi)}
+  .log .err{color:var(--bad)}
+  .stat{
+    display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);
+    background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 12px;
+  }
+  .stat b{color:var(--text);font-weight:500;margin-left:4px}
+</style>
+</head>
+<body>
+
+<h1>P2P 通道测试</h1>
+<p class="tip">两个人各开一个页面，填同一个房间码。<br>一个人点「建房间」，另一个人点「进房间」。通不通看底下那行状态。</p>
+
+<div class="row">
+  <input id="code" placeholder="房间码" autocapitalize="off">
+  <input id="nick" placeholder="名字" style="max-width:110px">
+</div>
+
+<div class="row">
+  <button id="host" class="main">建房间</button>
+  <button id="join">进房间</button>
+  <button id="reset">重来</button>
+</div>
+
+<div class="stat">
+  <span>信令<b id="s1">-</b></span>
+  <span>ICE<b id="s2">-</b></span>
+  <span>通道<b id="s3">-</b></span>
+</div>
+
+<div id="log" class="log"></div>
+
+<div class="row">
+  <input id="msg" placeholder="要说的话">
+  <button id="send" class="main">发</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var logEl = $('log');
+
+  var me = Math.random().toString(36).slice(2, 8);
+  var nick = '';
+  var code = '';
+  var pc = null;
+  var dc = null;
+  var poll = null;
+  var isHost = false;
+  var gotOffer = false;
+
+  /* 局域网里 host candidate 就够用了，STUN 只是万一跨网时的补丁 */
+  var ICE = [
+    { urls: 'stun:stun.miwifi.com:3478' },
+    { urls: 'stun:stun.l.google.com:19302' }
+  ];
+
+  function now() {
+    var d = new Date();
+    return ('0' + d.getHours()).slice(-2) + ':' +
+           ('0' + d.getMinutes()).slice(-2) + ':' +
+           ('0' + d.getSeconds()).slice(-2);
+  }
+
+  function log(s, cls) {
+    var line = document.createElement('div');
+    line.className = cls || '';
+    line.innerHTML = '<span class="t">' + now() + '</span> ' + esc(s);
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c];
+    });
+  }
+
+  function stat(id, v) { $(id).textContent = v; }
+
+  function post(body) {
+    return fetch('/api/sig', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); }).catch(function () { return { ok: false }; });
+  }
+
+  function clean() {
+    if (poll) { clearInterval(poll); poll = null; }
+    if (dc) { try { dc.close(); } catch (e) {} dc = null; }
+    if (pc) { try { pc.close(); } catch (e) {} pc = null; }
+    gotOffer = false;
+    stat('s1', '-'); stat('s2', '-'); stat('s3', '-');
+  }
+
+  /* ---------- 连接 ---------- */
+
+  function newPC() {
+    if (pc) { try { pc.close(); } catch (e) {} }
+    pc = new RTCPeerConnection({ iceServers: ICE });
+    stat('s2', 'new');
+    stat('s3', 'new');
+
+    pc.oniceconnectionstatechange = function () { stat('s2', pc.iceConnectionState); };
+    pc.onconnectionstatechange = function () { stat('s3', pc.connectionState); };
+    pc.onicecandidate = function (e) {
+      if (!e.candidate) return;
+      post({ code: code, from: me, kind: 'ice', data: e.candidate.toJSON() });
+    };
+    pc.ondatachannel = function (e) { bindDC(e.channel); };
+    return pc;
+  }
+
+  function bindDC(ch) {
+    dc = ch;
+    stat('s3', ch.readyState);
+    ch.onopen = function () { stat('s3', 'open'); log('通道开了，可以说话了', 'in'); };
+    ch.onclose = function () { stat('s3', 'closed'); log('通道关了', 'err'); };
+    ch.onerror = function () { log('通道报错', 'err'); };
+    ch.onmessage = function (e) { log('[收到] ' + e.data, 'in'); };
+  }
+
+  function handle(it) {
+    try {
+      if (it.kind === 'offer') {
+        if (gotOffer) return;
+        gotOffer = true;
+        newPC();
+        pc.setRemoteDescription(it.data).then(function () {
+          return pc.createAnswer();
+        }).then(function (ans) {
+          return pc.setLocalDescription(ans);
+        }).then(function () {
+          return post({ code: code, from: me, kind: 'answer', data: pc.localDescription });
+        }).then(function () {
+          log('收到 offer，回了 answer');
+        }).catch(function (e) { log('接 offer 失败：' + e.message, 'err'); });
+
+      } else if (it.kind === 'answer') {
+        if (!pc || pc.remoteDescription) return;
+        pc.setRemoteDescription(it.data).then(function () {
+          log('收到 answer');
+        }).catch(function (e) { log('设 answer 失败：' + e.message, 'err'); });
+
+      } else if (it.kind === 'ice') {
+        if (!pc) return;
+        pc.addIceCandidate(it.data).catch(function () { /* 早到的候选先扔了 */ });
+      }
+    } catch (e) {
+      log('处理信令出错：' + e.message, 'err');
+    }
+  }
+
+  function startPoll() {
+    if (poll) clearInterval(poll);
+    var url = '/api/sig?code=' + encodeURIComponent(code) + '&me=' + me;
+    stat('s1', '连上');
+    poll = setInterval(function () {
+      fetch(url).then(function (r) { return r.json(); }).then(function (r) {
+        if (!r.ok) { stat('s1', '没了'); return; }
+        stat('s1', '通');
+        (r.items || []).forEach(handle);
+      }).catch(function () { stat('s1', '断'); });
+    }, 800);
+  }
+
+  /* ---------- 动作 ---------- */
+
+  function readForm() {
+    code = $('code').value.replace(/\s+/g, ' ').trim().toUpperCase();
+    nick = $('nick').value.trim() || me;
+    if (!code) { log('先填房间码', 'err'); return false; }
+    return true;
+  }
+
+  $('host').onclick = function () {
+    if (!readForm()) return;
+    clean();
+    isHost = true;
+    code = $('code').value.replace(/\s+/g, ' ').trim().toUpperCase();
+    newPC();                 /* 房主先把壳搭好，等对方提 offer */
+    startPoll();
+    log('建房间了：' + code + '，等对方进来');
+  };
+
+  $('join').onclick = function () {
+    if (!readForm()) return;
+    clean();
+    isHost = false;
+    code = $('code').value.replace(/\s+/g, ' ').trim().toUpperCase();
+    startPoll();
+    newPC();
+    bindDC(pc.createDataChannel('chat'));
+    pc.createOffer().then(function (off) {
+      return pc.setLocalDescription(off);
+    }).then(function () {
+      return post({ code: code, from: me, kind: 'offer', data: pc.localDescription });
+    }).then(function () {
+      log('进房间：' + code + '，offer 发出去了');
+    }).catch(function (e) { log('发 offer 失败：' + e.message, 'err'); });
+  };
+
+  $('reset').onclick = function () {
+    clean();
+    logEl.innerHTML = '';
+    log('清干净了');
+  };
+
+  $('send').onclick = function () {
+    var t = $('msg').value.trim();
+    if (!t) return;
+    if (!dc || dc.readyState !== 'open') { log('通道还没开', 'err'); return; }
+    dc.send(t);
+    log('[发出] ' + t, 'out');
+    $('msg').value = '';
+  };
+
+  $('msg').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('send').click();
+  });
+
+  if (!window.RTCPeerConnection) {
+    log('这个浏览器没有 RTCPeerConnection，跑不了', 'err');
+  } else {
+    log('准备好了。');
+  }
+})();
+</script>
+</body>
+</html>

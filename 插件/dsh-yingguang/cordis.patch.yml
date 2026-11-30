@@ -1,0 +1,5 @@
+# Patch layer for @local/dsh-yingguang.
+# 只把本包注册成一个 cordis Loader 条目；行为全在 index.js 的 apply 里。
+- insert:
+    - id: '@local/dsh-yingguang'
+      name: '@local/dsh-yingguang'

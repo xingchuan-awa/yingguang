@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E1418">
+<title>萤光</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:#0E1418;color:#E8EEF2;
+    font:15px/1.65 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;
+    padding:30px 20px 40px;
+  }
+  .top{margin-bottom:26px}
+  h1{font-size:27px;margin:0 0 7px;letter-spacing:.5px}
+  .sub{color:#7E929C;font-size:13.5px;margin:0;line-height:1.65}
+  .card{
+    background:#1B262E;border:1px solid #26363F;border-radius:13px;
+    padding:17px;margin-bottom:14px;
+  }
+  .card h2{font-size:15px;margin:0 0 9px;color:#E8EEF2}
+  .card p{color:#7E929C;font-size:13px;margin:0 0 13px;line-height:1.65}
+  input{
+    width:100%;background:#0E1418;border:1px solid #26363F;color:#E8EEF2;
+    border-radius:9px;padding:12px 13px;font-size:16px;outline:none;
+  }
+  input:focus{border-color:#FFD54A}
+  button{
+    width:100%;background:#0E1418;border:1px solid #26363F;color:#E8EEF2;
+    border-radius:9px;padding:12px;font-size:15px;margin-top:10px;
+    font-family:inherit;
+  }
+  button:active{background:#243440}
+  button.pri{background:#FFD54A;border-color:#FFD54A;color:#141B20;font-weight:600}
+  button.pri:active{background:#F0C43F}
+  button.ghost{border-color:#3A4C57;color:#9FB2BC}
+  /* 折叠的「自己开一间」 */
+  .foldbar{
+    display:flex;align-items:center;justify-content:space-between;
+    background:none;border:0;padding:0;margin:0;color:#7E929C;
+    font-size:13px;width:100%;font-family:inherit;
+  }
+  .foldbar b{color:#FFD54A;font-weight:600}
+  .foldbar .arw{transition:transform .18s;color:#4E6672;font-size:12px}
+  .foldbar.open .arw{transform:rotate(90deg)}
+  pre{
+    background:#0E1418;border:1px solid #26363F;border-radius:9px;
+    padding:11px 12px;font-size:12px;line-height:1.75;overflow-x:auto;
+    color:#B9C8D0;margin:0 0 10px;white-space:pre-wrap;word-break:break-all;
+  }
+  ol{margin:0 0 12px;padding-left:20px;color:#B9C8D0;font-size:13px;line-height:1.9}
+  ol b{color:#FFD54A;font-weight:600}
+  .hint{color:#5A6C76;font-size:12px;line-height:1.75;margin-top:16px}
+  .foot{color:#3F545F;font-size:11.5px;text-align:center;margin-top:30px;line-height:1.8}
+  .hide{display:none}
+  /* 这台手机的地址：房主告诉别人用 */
+  .myaddr{background:#15202A;border:1px solid #26363F;border-radius:12px;padding:13px 15px;margin:0 0 14px}
+  .myaddr .lbl{color:#7E929C;font-size:12px}
+  .myaddr .line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px}
+  .myaddr b{font-size:16px;color:#FFD54A;font-weight:600;letter-spacing:.3px;word-break:break-all}
+  .mini{
+    width:auto;margin:0;padding:6px 13px;font-size:12.5px;
+    border-radius:8px;border-color:#3A4C57;color:#9FB2BC;flex:0 0 auto;
+  }
+  .myaddr .tip{display:block;color:#5A6C76;font-size:11.5px;margin-top:7px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>萤光</h1>
+  <p class="sub">想进别人的房：填个地址就行，什么都不用装。<br>想自己开一间：往下拉，那条折叠里写着。</p>
+</div>
+
+<!-- 这台手机自己的地址，APP 自己读，不用人去设置里翻 -->
+<div class="myaddr" id="myaddr">
+  <span class="lbl">这台手机的地址</span>
+  <div class="line">
+    <b id="myaddr-v">—</b>
+    <button class="mini" onclick="copyAddr()">复制</button>
+  </div>
+  <span class="tip" id="myaddr-t">别人连你这台，就填这个</span>
+</div>
+
+<!-- 一、当客人：首屏主操作 -->
+<div class="card">
+  <h2>进别人的房</h2>
+  <p>问房主要一个地址，填这儿就行。不用装 Termux，不用装 nodejs，也不用懂命令。</p>
+  <input id="u" placeholder="填房主给你的地址"
+         autocapitalize="off" autocorrect="off" spellcheck="false">
+  <button class="pri" onclick="go()">连上</button>
+</div>
+
+<!-- 二、当房主：默认收起，别挡路 -->
+<div class="card">
+  <button class="foldbar" id="foldbar" onclick="toggleHost()">
+    <span>想自己开一间？<b>点这里</b>（要装东西）</span><span class="arw">›</span>
+  </button>
+  <div id="steps" class="hide">
+    <p style="margin-top:14px">只有当房主才需要这一步。当客人的话上面填个地址就够了，这里不用看。</p>
+
+    <button class="pri" style="margin-top:12px" onclick="openHere()">在这台手机上直接开</button>
+    <p class="dim" id="openTip">点一下就行，什么都不用装。</p>
+
+    <button class="foldbar" style="margin-top:18px" onclick="toggleOld()">
+      <span>还是想用 <b>Termux</b> 开？点这里（老办法）</span><span class="arw">›</span>
+    </button>
+    <div id="oldway" class="hide">
+      <button class="ghost" style="margin-top:12px" onclick="exportIt()">把服务文件放到手机上</button>
+      <div id="howto" class="hide">
+        <ol style="margin-top:14px">
+          <li>装 <b>Termux</b>（应用商店搜，或官网 termux.dev）</li>
+          <li>打开 Termux，把下面三行依次粘进去，每行按回车</li>
+        </ol>
+        <pre>termux-setup-storage
+pkg install nodejs -y
+cd ~/storage/downloads/萤光 &amp;&amp; node server.js</pre>
+        <p>第一行会弹一次权限，点允许。<br>
+           最后一行跑起来后，回萤光点开就能建房了。</p>
+        <button onclick="go2()">跑起来了，进萤光</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hint">
+  房主要是已经开着房，这个 APP 会自己找过去，不会停在这一页。<br>
+  想让它重新找：清掉 APP 的数据再打开。
+</div>
+
+<div class="foot" id="foot">萤光 · 局域网里的小房间</div>
+
+<script>
+var u = document.getElementById('u');
+var steps = document.getElementById('steps');
+var oldway = document.getElementById('oldway');
+var howto = document.getElementById('howto');
+var foldbar = document.getElementById('foldbar');
+
+/* 本机地址：原生读 WiFi/热点，不用人自己去设置里翻 */
+var myAddr = '';
+try {
+  if (window.YGShell && YGShell.lanIp) {
+    var ip = YGShell.lanIp();
+    if (ip) {
+      myAddr = ip + ':8088';
+      document.getElementById('myaddr-v').textContent = myAddr;
+    } else {
+      document.getElementById('myaddr-v').textContent = '没连 WiFi';
+      document.getElementById('myaddr-t').textContent = '连上 WiFi 或开热点以后，这里会显示你的地址';
+    }
+  } else {
+    document.getElementById('myaddr').classList.add('hide');
+  }
+} catch (e) {
+  document.getElementById('myaddr').classList.add('hide');
+}
+
+function copyAddr() {
+  if (!myAddr) { alert('还没有地址，先连上 WiFi'); return; }
+  try { YGShell.copy(myAddr); }
+  catch (e) { alert('这个壳没连上，重开一次试试'); }
+}
+
+try {
+  var b = window.YGShell && YGShell.getBase();
+  if (b) u.value = String(b).replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  var v = window.YGShell && YGShell.version && YGShell.version();
+  if (v) document.getElementById('foot').textContent = '萤光 · ' + v;
+} catch (e) {}
+
+function norm(v) {
+  v = String(v || '').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  if (!v) return '';
+  if (!/:\d+$/.test(v)) v = v + ':8088';
+  return 'http://' + v + '/';
+}
+
+/* 先探一下有没有回应，免得到处是一张网页错误页 */
+function probe(t) {
+  return new Promise(function (res) {
+    var done = false;
+    var to = setTimeout(function () { if (!done) { done = true; res(false); } }, 2600);
+    fetch(t + 'api/whoami', { mode: 'no-cors', cache: 'no-store' })
+      .then(function () { if (!done) { done = true; clearTimeout(to); res(true); } })
+      .catch(function () { if (!done) { done = true; clearTimeout(to); res(false); } });
+  });
+}
+
+function go() {
+  var t = norm(u.value);
+  if (!t) { alert('先填个地址'); return; }
+  try {
+    if (!window.YGShell) { location.href = t; return; }
+    probe(t).then(function (ok) {
+      if (!ok && !confirm('这个地址没回应。\n房主没开着，或者不跟你在同一个 WiFi。\n\n仍然打开？')) return;
+      try { YGShell.setBase(t); }
+      catch (e) { alert('这个壳没连上，重开一次试试'); }
+    });
+  } catch (e) { alert('这个壳没连上，重开一次试试'); }
+}
+
+function toggleHost() {
+  var hidden = steps.classList.toggle('hide');
+  foldbar.classList.toggle('open', !hidden);
+}
+
+function toggleOld() {
+  oldway.classList.toggle('hide');
+}
+
+/* 在这台手机上直接开房：起前台服务，等端口通了就进去 */
+var opening = false;
+function openHere() {
+  var tip = document.getElementById('openTip');
+  if (opening) return;
+  if (!window.YGShell || !YGShell.startServer) {
+    tip.textContent = '这个版本不支持，往下用 Termux 那条吧。';
+    return;
+  }
+  opening = true;
+  tip.textContent = '正在开…';
+  try { YGShell.startServer(); } catch (e) {}
+  var n = 0;
+  var t = setInterval(function () {
+    n++;
+    var on = false;
+    try { on = YGShell.serverOn(); } catch (e) {}
+    if (on) {
+      clearInterval(t);
+      opening = false;
+      tip.textContent = '开好了，正在进去…';
+      try { YGShell.setBase('http://127.0.0.1:8088/'); } catch (e) {}
+      return;
+    }
+    if (n >= 24) {
+      clearInterval(t);
+      opening = false;
+      tip.textContent = '没起来。如果 Termux 里还跑着一个萤光，先把那个停掉再点一次。';
+    }
+  }, 500);
+}
+
+function exportIt() {
+  try {
+    YGShell.export();
+    howto.classList.remove('hide');
+  } catch (e) {
+    alert('这个壳没连上，重开一次试试');
+  }
+}
+
+/* 自己刚跑起来服务，直接连本机 */
+function go2() {
+  try { YGShell.setBase('http://127.0.0.1:8088/'); }
+  catch (e) { alert('这个壳没连上，重开一次试试'); }
+}
+
+u.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') go();
+});
+</script>
+</body>
+</html>

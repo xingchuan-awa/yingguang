@@ -1,0 +1,19 @@
+{
+  "appName": "萤光",
+  "note": "默认只有一张，其余全是备选。activity-alias 的做法：默认那张的 alias 常开，其余全部 disable，用户选了才切。",
+  "default": "icon-01",
+  "count": 10,
+  "icons": [
+    { "id": "icon-01", "name": "两只萤火虫", "set": "小夜", "default": true, "png": "app-icons/icon-01.png", "svg": "app-icons/icon-01.svg" },
+    { "id": "icon-02", "name": "水面倒影", "set": "小夜", "default": false, "png": "app-icons/icon-02.png", "svg": "app-icons/icon-02.svg" },
+    { "id": "icon-03", "name": "从远处走过来的光", "set": "小夜", "default": false, "png": "app-icons/icon-03.png", "svg": "app-icons/icon-03.svg" },
+    { "id": "icon-04", "name": "一群萤火虫", "set": "小夜", "default": false, "png": "app-icons/icon-04.png", "svg": "app-icons/icon-04.svg" },
+    { "id": "icon-09", "name": "光垂下来", "set": "小夜", "default": false, "png": "app-icons/icon-09.png", "svg": "app-icons/icon-09.svg" },
+
+    { "id": "mine-01", "name": "光迹", "set": "小满", "default": false, "png": "app-icons-mine/mine-01.png", "svg": "app-icons-mine/mine-01.svg" },
+    { "id": "mine-02", "name": "环", "set": "小满", "default": false, "png": "app-icons-mine/mine-02.png", "svg": "app-icons-mine/mine-02.svg" },
+    { "id": "mine-03", "name": "波纹", "set": "小满", "default": false, "png": "app-icons-mine/mine-03.png", "svg": "app-icons-mine/mine-03.svg" },
+    { "id": "mine-04", "name": "星芒", "set": "小满", "default": false, "png": "app-icons-mine/mine-04.png", "svg": "app-icons-mine/mine-04.svg" },
+    { "id": "mine-05", "name": "相邻两点", "set": "小满", "default": false, "png": "app-icons-mine/mine-05.png", "svg": "app-icons-mine/mine-05.svg" }
+  ]
+}

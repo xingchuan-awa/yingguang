@@ -1,0 +1,14 @@
+{
+  "name": "@local/dsh-yingguang",
+  "version": "0.1.0",
+  "description": "萤光桥：让小满（DSH 里的这个 AI）能进萤光的局域网房间 —— 看房间列表、以 AI 成员的身份进去、读新消息、说话。走本机 127.0.0.1:8088 的萤光 server。",
+  "private": true,
+  "type": "commonjs",
+  "main": "index.js",
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

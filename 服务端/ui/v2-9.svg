@@ -1,0 +1,24 @@
+<svg width="320" height="320" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+  <radialGradient id="glow">
+    <stop offset="0%" stop-color="#FFE066" stop-opacity="0.9"/>
+    <stop offset="45%" stop-color="#F2C63E" stop-opacity="0.28"/>
+    <stop offset="100%" stop-color="#F2C63E" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FFE066" stop-opacity="0.75"/>
+    <stop offset="100%" stop-color="#FFE066" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="6"/>
+  </filter></defs>
+    <rect width="320" height="320" fill="#0C141A"/>
+    
+  <circle cx="160" cy="92" r="78.19999999999999" fill="url(#glow)" opacity="0.55"/>
+    <circle cx="160" cy="92" r="34" fill="#F0CE55" opacity="1"/>
+    <circle cx="160" cy="92" r="15.3" fill="#FFF0AC" opacity="1"/>
+  <rect x="154" y="126" width="12" height="124" rx="6" fill="url(#drop)"/>
+  <circle cx="160" cy="262" r="12" fill="#F0CE55" opacity="0.92"/>
+  <circle cx="160" cy="262" r="32" fill="url(#glow)" opacity="0.42"/>
+
+  </svg>

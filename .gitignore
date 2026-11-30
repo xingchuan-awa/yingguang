@@ -1,0 +1,18 @@
+# 签名密钥：只在本地出包用，永远不要提交
+keystore.jks
+*.jks
+*.keystore
+
+# 构建工具和产物
+tools/r8.jar
+build/
+*.apk
+*.idsig
+
+# 本机配置（可能带模型 key）
+ai-config.json
+
+# 杂物
+node_modules/
+.DS_Store
+*.log
